@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+*.log
+.env
+.git
+.gitignore
+scratch/
+.system_generated/
