@@ -1,0 +1,17 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment & Secrets
+.env
+
+# Logs & Temporary Files
+*.log
+scratch/
+.system_generated/
+
+# MetaTrader Compiled Files (optional)
+# *.ex5

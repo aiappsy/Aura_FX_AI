@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aura FX AI Studio | Quant-AI Trading Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand-section">
+      <div class="brand-logo">
+        <span>⚡ AURA FX AI</span>
+      </div>
+      <div class="brand-badge" id="aiModelBadge">GEMINI-3.7-FLASH</div>
+    </div>
+
+    <div class="header-metrics">
+      <div class="metric-pill">
+        <span class="label">System State</span>
+        <span class="value"><span class="status-dot"></span>ONLINE</span>
+      </div>
+      <div class="metric-pill">
+        <span class="label">Active Charts</span>
+        <span class="value" id="activeSymbolsCount">0</span>
+      </div>
+      <div class="metric-pill">
+        <span class="label">Open Trades</span>
+        <span class="value" id="openTradesCount">0</span>
+      </div>
+      <div class="metric-pill">
+        <span class="label">Floating P&L</span>
+        <span class="value" id="floatingProfit">$0.00</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('dashboard')">
+      📊 Live Dashboard
+    </button>
+    <button class="tab-btn" onclick="switchTab('studio')">
+      ⚡ AI EA Generator
+    </button>
+    <button class="tab-btn" onclick="switchTab('config')">
+      ⚙️ Strategy & Risk Lab
+    </button>
+    <button class="tab-btn" onclick="switchTab('sandbox')">
+      🧪 Signal Sandbox
+    </button>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    
+    <!-- Tab 1: Live Dashboard -->
+    <section id="dashboardTab" class="tab-content active">
+      <div class="dashboard-grid">
+        <div class="main-column">
+          <div class="panel-header">
+            <span class="panel-title">📈 Monitored Market Pairs</span>
+            <span style="font-size:0.75rem; color:var(--text-dim);" id="serverTime">--:--:--</span>
+          </div>
+
+          <div class="symbols-grid" id="symbolsContainer">
+            <div style="grid-column: 1/-1; padding: 3rem; text-align: center; background: var(--bg-card); border-radius: 8px; border: 1px dashed var(--border-color); color: var(--text-dim);">
+              <h3>No MT5 Charts Connected Yet</h3>
+              <p style="font-size: 0.85rem; margin-top: 0.5rem;">Attach <b>Aura_FX_Executioner.mq5</b> to any MT5 chart to stream live market data.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Logs -->
+        <div class="sidebar-panel">
+          <div class="panel-header">
+            <span class="panel-title">📟 Live Execution Stream</span>
+            <button class="btn-secondary" onclick="fetchDashboardState()">Refresh</button>
+          </div>
+          <div class="log-stream" id="logStream">
+            <!-- Dynamic logs -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: AI EA Generator Studio -->
+    <section id="studioTab" class="tab-content">
+      <div class="studio-container">
+        <div class="form-card">
+          <h2 style="font-size: 1.1rem; margin-bottom: 1.25rem; font-weight: 700;">⚡ Generate Custom MT5 EA</h2>
+          
+          <form id="eaGenForm" onsubmit="handleGenerateEA(event)">
+            <div class="form-group">
+              <label>Strategy Name</label>
+              <input type="text" id="eaName" class="form-control" value="Aura_London_Breakout" required>
+            </div>
+
+            <div class="form-group">
+              <label>Strategy Architecture</label>
+              <select id="eaType" class="form-control">
+                <option value="Multi-Timeframe Trend Following & Pullback">Trend Following Pullback (Default Institutional)</option>
+                <option value="High-Volatility Breakout & Momentum Expansion">Volatility Breakout & Momentum</option>
+                <option value="Mean Reversion Scalper with Z-Score Bands">Mean Reversion Scalper</option>
+                <option value="ICT / Smart Money Concepts Fair Value Gap">ICT Fair Value Gap & Order Flow</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div>
+                <label>Target Symbols</label>
+                <input type="text" id="eaSymbols" class="form-control" value="EURUSD, GBPUSD, XAUUSD">
+              </div>
+              <div>
+                <label>Timeframe</label>
+                <select id="eaTimeframe" class="form-control">
+                  <option value="M5">5 Minutes (M5)</option>
+                  <option value="M15">15 Minutes (M15)</option>
+                  <option value="M1">1 Minute Scalp (M1)</option>
+                  <option value="H1">1 Hour Swing (H1)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div>
+                <label>Risk % per Trade</label>
+                <input type="number" id="eaRisk" class="form-control" value="1.0" step="0.1" min="0.1" max="5.0">
+              </div>
+              <div>
+                <label>Max Spread (Pips)</label>
+                <input type="number" id="eaSpread" class="form-control" value="3.5" step="0.5" min="0.5" max="10.0">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Custom Logic / AI Instructions</label>
+              <textarea id="eaCustomPrompt" class="form-control" placeholder="Describe any custom entry conditions, session filters (e.g. London 08:00-12:00 GMT), or specific indicators..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary" id="btnGenerate">
+              <span>🚀 Generate Production MQL5 EA</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Code Viewer -->
+        <div class="code-viewer-card">
+          <div class="code-header">
+            <span style="font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600;" id="generatedFilename">Aura_FX_Executioner.mq5</span>
+            <div class="code-actions">
+              <button class="btn-secondary" onclick="copyEACode()">📋 Copy Code</button>
+              <button class="btn-secondary" style="background: var(--accent-cyan); color: #000; font-weight: 700;" onclick="downloadEACode()">💾 Download .mq5</button>
+            </div>
+          </div>
+          <pre class="code-box" id="codeBox">// Generated MQL5 Code will appear here.
+// Click 'Generate Production MQL5 EA' to create your customized Expert Advisor.
+          </pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Strategy & Risk Configurator -->
+    <section id="configTab" class="tab-content">
+      <div class="config-grid">
+        
+        <div class="form-card">
+          <h3 style="margin-bottom: 1.25rem; font-size: 1rem;">🛡️ Risk & Money Management</h3>
+          <div class="form-group">
+            <label>Dynamic Risk % of Equity</label>
+            <input type="number" id="cfgRisk" class="form-control" step="0.1" min="0.1" max="5.0">
+          </div>
+          <div class="form-group">
+            <label>Stop Loss ATR Multiplier</label>
+            <input type="number" id="cfgSL" class="form-control" step="0.1" min="0.5" max="5.0">
+          </div>
+          <div class="form-group">
+            <label>Take Profit ATR Multiplier</label>
+            <input type="number" id="cfgTP" class="form-control" step="0.1" min="1.0" max="10.0">
+          </div>
+          <div class="form-group">
+            <label>Max Allowable Spread (Pips)</label>
+            <input type="number" id="cfgSpread" class="form-control" step="0.5">
+          </div>
+        </div>
+
+        <div class="form-card">
+          <h3 style="margin-bottom: 1.25rem; font-size: 1rem;">🧠 AI Brain Configuration</h3>
+          <div class="form-group">
+            <label>Gemini AI Model</label>
+            <select id="cfgModel" class="form-control">
+              <option value="gemini-3.7-flash">Gemini 3.7 Flash (Recommended - Hybrid Fast Reasoning)</option>
+              <option value="gemini-2.5-pro">Gemini 2.5 Pro (Deep Macro Context)</option>
+              <option value="gemini-2.5-flash">Gemini 2.5 Flash (Ultra-High Speed)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>AI Macro Regime Refresh (Minutes)</label>
+            <input type="number" id="cfgRefresh" class="form-control" min="1" max="120">
+          </div>
+          <div class="form-group">
+            <label>Dynamic Trailing Stop & Break-Even</label>
+            <select id="cfgTrailing" class="form-control">
+              <option value="true">Enabled (Trail at 1.5 ATR / BE at 1.0 ATR)</option>
+              <option value="false">Disabled (Static SL/TP Only)</option>
+            </select>
+          </div>
+          <button class="btn-primary" style="margin-top: 1.5rem;" onclick="saveConfig()">💾 Save Live Configuration</button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Tab 4: Signal Sandbox Simulator -->
+    <section id="sandboxTab" class="tab-content">
+      <div class="form-card" style="max-width: 800px; margin: 0 auto;">
+        <h2 style="font-size: 1.1rem; margin-bottom: 1rem; font-weight: 700;">🧪 Signal Sandbox Simulator</h2>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+          Test how the Quant Indicator Engine and Gemini 3.7 Flash respond to synthesized market conditions without executing live trades.
+        </p>
+
+        <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+          <button class="btn-secondary" style="flex:1; padding: 0.75rem;" onclick="runSimulation('EURUSD', 'BULLISH_PULLBACK')">
+            🟢 Test EURUSD Bullish Pullback
+          </button>
+          <button class="btn-secondary" style="flex:1; padding: 0.75rem;" onclick="runSimulation('GBPUSD', 'BEARISH_BREAKDOWN')">
+            🔴 Test GBPUSD Bearish Breakdown
+          </button>
+          <button class="btn-secondary" style="flex:1; padding: 0.75rem;" onclick="runSimulation('XAUUSD', 'ACTIVE_TRADE_TRAILING')">
+            🟡 Test Gold Trailing Stop
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label>Simulation Result Output</label>
+          <pre id="sandboxOutput" class="code-box" style="height: 250px; border-radius: 6px;">Click any scenario above to test.</pre>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
